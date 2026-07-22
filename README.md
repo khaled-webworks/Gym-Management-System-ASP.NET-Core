@@ -79,6 +79,5 @@ Add screenshots here later.
 ## Author
 Khaled Ahmed Elwakeel
 ASP.NET Core Developer
-Khaled Ahmed Elwakeel
 
 ASP.NET Core Developer
