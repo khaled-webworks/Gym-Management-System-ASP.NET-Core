@@ -6,6 +6,7 @@ using GymSystem.DAL.Entities;
 using GymSystem.DAL.Entities.Enums;
 using GymSystem.DAL.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using PowerFitness.DAL.Entities.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -100,7 +101,7 @@ namespace GymSystem.BLL.Services.Classes
             if (session is null)
                 return Result.NotFound("Session not found.");
 
-            if (session.StartDate <= DateTime.Now)
+            if (session.StartDate <= DateTimeHelpers.EgyptNow)
                 return Result.Fail("Cannot edit a session that has already started.");
 
             var bookedCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(id, ct);
@@ -111,7 +112,7 @@ namespace GymSystem.BLL.Services.Classes
             if (model.EndDate <= model.StartDate)
                 return Result.Validation("End date must be after start date.");
 
-            if (model.StartDate <= DateTime.Now)
+            if (model.StartDate <= DateTimeHelpers.EgyptNow)
                 return Result.Validation(
                     "Start date must be in the future.");
 
@@ -137,7 +138,7 @@ namespace GymSystem.BLL.Services.Classes
 
             _mapper.Map(model, session);
 
-            session.UpdatedAt = DateTime.Now;
+            session.UpdatedAt = DateTimeHelpers.EgyptNow;
 
             sessionRepo.Update(session);
 
@@ -151,7 +152,7 @@ namespace GymSystem.BLL.Services.Classes
             var session = await repo.GetByIdAsync(sessionId, ct);
             if (session is null) return Result.NotFound("Session not found.");
 
-            if (session.EndDate >= DateTime.Now)
+            if (session.EndDate >= DateTimeHelpers.EgyptNow)
                 return Result.Fail("Cannot delete a session that has not yet ended.");
 
             var bookedCount = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(sessionId, ct);
@@ -179,7 +180,7 @@ namespace GymSystem.BLL.Services.Classes
         #region Helper Methods
         private async Task<bool> IsSessionValidForUpdatingAsync(Session session, CancellationToken ct = default)
         {
-            if (session.StartDate <= DateTime.Now) return false;
+            if (session.StartDate <= DateTimeHelpers.EgyptNow) return false;
             var booked = await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct);
             return booked == 0;
         }
